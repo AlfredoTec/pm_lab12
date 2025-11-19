@@ -1,10 +1,11 @@
-package edu.pe.anavarro_lab12
-
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import edu.pe.anavarro_lab12.ui.screens.AddCourseScreen
+import edu.pe.anavarro_lab12.ui.screens.CoursesScreen
+import edu.pe.anavarro_lab12.ui.screens.EditCourseScreen
 import edu.pe.anavarro_lab12.ui.screens.HomeScreen
 import edu.pe.anavarro_lab12.ui.screens.LoginScreen
 import edu.pe.anavarro_lab12.ui.screens.RegisterScreen
@@ -23,8 +24,6 @@ fun AuthApp() {
     val navController = rememberNavController()
     AuthNavGraph(navController)
 }
-
-
 
 @Composable
 fun AuthNavGraph(navController: NavHostController) {
@@ -71,7 +70,43 @@ fun AuthNavGraph(navController: NavHostController) {
             )
         }
 
+        composable(Destinations.COURSES) {
+            CoursesScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                },
+                onAddCourse = {
+                    navController.navigate(Destinations.ADD_COURSE)
+                },
+                onEditCourse = { courseId ->
+                    navController.navigate("${Destinations.EDIT_COURSE}/$courseId")
+                }
+            )
+        }
 
+        composable(Destinations.ADD_COURSE) {
+            AddCourseScreen(
+                onNavigateBack = {
+                    navController.popBackStack()
+                },
+                onCourseSaved = {
+                    navController.popBackStack()
+                }
+            )
+        }
 
+        composable("${Destinations.EDIT_COURSE}/{courseId}") { backStackEntry ->
+            val courseId = backStackEntry.arguments?.getString("courseId") ?: ""
+            EditCourseScreen(
+                courseId = courseId,
+                onNavigateBack = {
+                    navController.popBackStack()
+                },
+                onCourseSaved = {
+                    navController.popBackStack()
+                }
+            )
+        }
     }
 }
+
